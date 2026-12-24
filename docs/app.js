@@ -6,13 +6,14 @@ const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const fmt = n => Math.round(n).toLocaleString('en');
 
-const UNIT = { print: 'pages', audio: 'min audiobook', walk: 'min walk', arabic: 'min Arabic', chinese: 'min Chinese', kcal: 'kcal' };
+const UNIT = { print: 'pages', audio: 'min audiobook', walk: 'min walk', arabic: 'min Arabic', chinese: 'min Chinese', arabic_passive: 'min Arabic (passive)', chinese_passive: 'min Chinese (passive)', kcal: 'kcal' };
+const PICK = { print: 'Printed pages', audio: 'Audiobook minutes', arabic: 'Arabic', chinese: 'Chinese', arabic_passive: 'Arabic passive', chinese_passive: 'Chinese passive' };
 const THING = { read: 'pages', walk: 'min', lang: 'min', kcal: 'good days' };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const UI = {
   read: { title: 'Reading', unit: 'pages owed', kinds: ['print', 'audio'], quick: [['+10', { print: 10 }], ['+25', { print: 25 }], ['🎧 30 min', { audio: 30 }]] },
   walk: { title: 'Walking', unit: 'minutes owed', kinds: ['walk'], quick: [['+15', { walk: 15 }], ['+30', { walk: 30 }], ['30 + 🎧', { walk: 30, audio: 30 }], ['60 + 🎧', { walk: 60, audio: 60 }]] },
-  lang: { title: 'Languages', unit: 'minutes owed', kinds: ['arabic', 'chinese'], quick: [['Arabic +30', { arabic: 30 }], ['Chinese +30', { chinese: 30 }]] },
+  lang: { title: 'Languages', unit: 'minutes owed', kinds: ['arabic', 'chinese', 'arabic_passive', 'chinese_passive'], quick: [['Arabic +30', { arabic: 30 }], ['Chinese +30', { chinese: 30 }]] },
   kcal: { title: 'Calories', unit: 'kcal available', kinds: ['kcal'], quick: [['+100', { kcal: 100 }], ['+300', { kcal: 300 }], ['+600', { kcal: 600 }]] },
 };
 const RING = 2 * Math.PI * 26;
@@ -269,7 +270,7 @@ let logKind, logDay;
 function openLog(k) {
   const today = dayKey(new Date());
   $('#dlgLog h2').textContent = UI[k].title;
-  segment($('#logKind'), UI[k].kinds.map(x => [x, x === 'print' ? 'Printed pages' : x === 'audio' ? 'Audiobook minutes' : UNIT[x]]), v => { logKind = v; });
+  segment($('#logKind'), UI[k].kinds.map(x => [x, PICK[x] ?? UNIT[x]]), v => { logKind = v; });
   segment($('#logDay'), [[today, 'Today'], [addDays(today, -1), 'Yesterday']], v => { logDay = v; });
   $('#logAmount').value = '';
   $('#dlgLog').returnValue = '';
@@ -317,7 +318,7 @@ $('#btnExport').onclick = () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
-const FIELDS = [['pages', 'Pages per day'], ['printMin', 'Printed pages minimum'], ['audioPph', 'Pages per audiobook hour'], ['walk', 'Walking minutes'], ['lang', 'Language minutes'], ['kcal', 'Calorie limit'], ['kcalMin', 'Calorie minimum for a valid day']];
+const FIELDS = [['pages', 'Pages per day'], ['printMin', 'Printed pages minimum'], ['audioPph', 'Pages per audiobook hour'], ['walk', 'Walking minutes'], ['lang', 'Language minutes'], ['passive', 'Passive listening counts for (%)'], ['kcal', 'Calorie limit'], ['kcalMin', 'Calorie minimum for a valid day']];
 function goalBlock(g) {
   const block = el('div', { className: 'goal' },
     el('label', { textContent: 'From' }, el('input', { type: 'date', name: 'from', value: g.from, required: true })),

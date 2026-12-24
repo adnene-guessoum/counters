@@ -70,7 +70,7 @@ input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px
 #logAmount{font-size:34px;font-weight:700;text-align:center;min-height:68px;margin:12px 0}
 label{display:block;font-size:13px;color:var(--dim);margin-bottom:12px}
 label input{margin-top:4px;font-size:16px;color:var(--ink)}
-.seg{display:flex;gap:8px}.seg button{flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{flex:1 1 40%}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin:16px 0 4px}
 .primary{background:var(--ink);color:var(--bg);font-weight:700}

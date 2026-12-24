@@ -59,3 +59,10 @@ test('both languages pay the same debt, and the split is tracked', () => {
   const s = compute([e('2027-01-01', 'arabic', 45), e('2027-01-01', 'chinese', 55)], G, new Date(2027, 0, 1, 23));
   near(s.skills.lang.today, 100); assert.equal(s.skills.lang.won, true); assert.deepEqual(s.tongues, { arabic: 45, chinese: 55 });
 });
+test('passive listening counts for its percentage, in debt, XP and split', () => {
+  const run = goals => compute([e('2027-01-01', 'arabic_passive', 60), e('2027-01-01', 'chinese', 30)], goals, new Date(2027, 0, 1, 23));
+  const s = run([{ ...G[0], passive: 15 }]);
+  near(s.skills.lang.today, 39); near(s.skills.lang.xp, 39); near(s.tongues.arabic, 9);
+  near(run([{ ...G[0], passive: 50 }]).skills.lang.today, 60);
+  near(run(G).skills.lang.today, 39); // goals saved before the setting existed
+});

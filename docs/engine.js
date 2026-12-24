@@ -13,7 +13,7 @@ const EPS = 1e-6;
 
 // Neutral example values. Real goals live in goals.json in the private data repo.
 export const EXAMPLE_GOALS = [
-  { from: '2026-01-01', pages: 20, printMin: 10, audioPph: 30, walk: 30, lang: 20, kcal: 2200, kcalMin: 1200 },
+  { from: '2026-01-01', pages: 20, printMin: 10, audioPph: 30, walk: 30, lang: 20, passive: 15, kcal: 2200, kcalMin: 1200 },
 ];
 
 export const goalsFor = (goals, day) => {
@@ -76,7 +76,7 @@ function offer(week, held) {
 const RANKS = ['Novice', 'Apprentice', 'Wanderer', 'Reader', 'Adept', 'Scholar', 'Philosopher', 'Master', 'Sage', 'Luminary', 'Immortal'];
 export const rank = lvl => RANKS[Math.floor(lvl / 10)];
 
-const EMPTY = { print: 0, audio: 0, walk: 0, arabic: 0, chinese: 0, kcal: 0, fg_read: 0, fg_walk: 0, fg_lang: 0 };
+const EMPTY = { print: 0, audio: 0, walk: 0, arabic: 0, chinese: 0, arabic_passive: 0, chinese_passive: 0, kcal: 0, fg_read: 0, fg_walk: 0, fg_lang: 0 };
 export function groupByDay(log) {
   const by = {}, seen = new Set();
   for (const e of log) {
@@ -111,9 +111,11 @@ export function compute(log, goals, now) {
     if (day > today) continue;
     const d = by[day] ?? EMPTY, isToday = day === today;
     const boons = picks.length ? boonsOn(day) : [], has = b => boons.includes(b);
-    for (const t in tongues) tongues[t] += d[t];
+    const heard = (g.passive ?? 15) / 100; // passive listening is worth a fraction of active study
+    const study = { arabic: d.arabic + d.arabic_passive * heard, chinese: d.chinese + d.chinese_passive * heard };
+    for (const t in tongues) tongues[t] += study[t];
     const audio = d.audio / 60 * g.audioPph;
-    const did = { read: d.print + audio, walk: d.walk, lang: d.arabic + d.chinese };
+    const did = { read: d.print + audio, walk: d.walk, lang: study.arabic + study.chinese };
     const worth = { // what the activity is worth in XP, once boons are applied
       read: d.print * (has(5) ? 1.2 : 1) + audio * (has(1) ? 1.5 : 1),
       walk: d.walk * (has(2) && d.audio > 0 ? 1.25 : 1),
