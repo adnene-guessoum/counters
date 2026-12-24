@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12141c">
+<meta name="referrer" content="no-referrer">
+<title>Counters</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="lvl"><small>LEVEL</small><b id="plevel">0</b></div>
+  <div class="grow">
+    <div class="row"><span id="season"></span><span id="xp"></span></div>
+    <div class="bar big"><i id="pbar"></i></div>
+  </div>
+  <button id="btnHistory" class="icon" aria-label="History">☰</button>
+  <button id="btnSettings" class="icon" aria-label="Settings">⚙</button>
+</header>
+<button id="status" hidden></button>
+<button id="boss">
+  <span id="bossIcon"></span>
+  <span class="grow"><span class="row"><b id="bossName"></b><span id="bossInfo"></span></span><span class="bar big"><i id="bossBar"></i></span></span>
+</button>
+<main id="cards"></main>
+
+<div id="toast" role="status"><span></span><button>Undo</button></div>
+<div id="levelup" aria-live="polite"><div><small></small><b></b><span></span></div></div>
+
+<dialog id="dlgLog"><form method="dialog">
+  <h2></h2>
+  <div class="seg" id="logKind"></div>
+  <input id="logAmount" type="number" inputmode="numeric" min="1" max="20000" step="1" required aria-label="Amount">
+  <div class="seg" id="logDay"></div>
+  <div class="actions"><button type="button" data-close>Cancel</button><button class="primary" value="ok">Log it</button></div>
+</form></dialog>
+
+<dialog id="dlgHistory">
+  <h2>Your year</h2><div id="year"></div><p id="yearText"></p>
+  <h2>Bosses</h2><div id="trophies"></div>
+  <h2>History</h2><div id="history"></div>
+  <div class="actions"><button type="button" id="btnExport">Export CSV</button><button type="button" data-close class="primary">Close</button></div>
+</dialog>
+
+<dialog id="dlgBoss">
+  <h2></h2><p></p><div id="choices"></div><div id="boons"></div>
+  <div class="actions"><button type="button" data-close>Close</button></div>
+</dialog>
+
+<dialog id="dlgRecap">
+  <h2></h2><div id="recap"></div>
+  <div class="actions"><button type="button" data-close class="primary">Start the day</button></div>
+</dialog>
+
+<dialog id="dlgSettings">
+  <h2>Goals</h2>
+  <p>Each block applies from its date until the next one. To change a quota, add a block starting today, so past days keep their old quota.</p>
+  <div id="goals"></div>
+  <div class="actions"><button type="button" id="btnAddGoal">Add block</button><button type="button" id="btnSaveGoals" class="primary">Save goals</button></div>
+  <h2>Fresh start</h2>
+  <p id="resetText"></p>
+  <div class="actions"><button type="button" id="btnReset">Clear all debts</button></div>
+  <h2>Sound</h2>
+  <div class="actions"><button type="button" id="btnSound"></button></div>
+  <h2>Storage</h2><p id="storage"></p>
+  <div class="actions"><button type="button" id="btnConnect">Connect to GitHub</button><button type="button" data-close>Close</button></div>
+</dialog>
+
+<dialog id="dlgSetup"><form>
+  <h2>Set up this device</h2>
+  <p>Entries are saved as CSV files in a private GitHub repo of yours. The token stays in this browser.</p>
+  <label>Private data repo<input id="repo" placeholder="username/repo-name" autocapitalize="off" autocomplete="off" spellcheck="false" required></label>
+  <label>Access token<input id="token" type="password" autocomplete="off" required></label>
+  <p class="error" id="setupError"></p>
+  <div class="actions"><button type="button" id="btnLocal">Try without GitHub</button><button class="primary">Connect</button></div>
+</form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
