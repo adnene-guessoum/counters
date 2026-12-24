@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compute, addDays, BOONS } from '../docs/engine.js';
 
-const G = [{ from: '2026-12-01', pages: 120, printMin: 50, audioPph: 35, walk: 120, cards: 100, kcal: 2000, kcalMin: 1200 }];
+const G = [{ from: '2026-12-01', pages: 120, printMin: 50, audioPph: 35, walk: 120, lang: 100, kcal: 2000, kcalMin: 1200 }];
 let n = 0;
 const e = (day, kind, amount, id = 'x' + n++) => ({ id, ts: day + 'T10:00:00Z', day, kind, amount });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
-const full = (from, to, f = 1) => { const r = []; for (let d = from; d <= to; d = addDays(d, 1)) r.push(e(d, 'print', 120 * f), e(d, 'walk', 120 * f), e(d, 'cards', 100 * f)); return r; };
+const full = (from, to, f = 1) => { const r = []; for (let d = from; d <= to; d = addDays(d, 1)) r.push(e(d, 'print', 120 * f), e(d, 'walk', 120 * f), e(d, 'arabic', 100 * f)); return r; };
 const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h);
 const boon = (week, day, k) => e(day, 'boon', k, 'reward-' + week);
 
@@ -44,7 +44,7 @@ test('boons change XP but never debt or yearly progress', () => {
   const plain = compute(log, G, at(2027, 1, 10));
   for (const k of Object.keys(BOONS)) {
     const s = compute([...log, boon('2026-12-28', '2027-01-04', +k)], G, at(2027, 1, 10));
-    for (const skill of ['read', 'walk', 'cards']) { near(s.skills[skill].owed, plain.skills[skill].owed); near(s.skills[skill].p, plain.skills[skill].p); }
+    for (const skill of ['read', 'walk', 'lang']) { near(s.skills[skill].owed, plain.skills[skill].owed); near(s.skills[skill].p, plain.skills[skill].p); }
     assert.ok(s.player.xp >= plain.player.xp - 1e-6);
     if (![4, 8].includes(+k)) assert.ok(s.player.xp > plain.player.xp, BOONS[k][0]);
     if (+k === 8) assert.ok(s.boss.hit > plain.boss.hit);
@@ -65,7 +65,7 @@ test('forgiveness lowers debt, not progress; duplicates count once; limited to e
   assert.equal(compute([row], G, at(2027, 2, 4)).nextReset, null);
 });
 test('worst debt is measured in days, and next level distance is exact', () => {
-  assert.equal(compute([e('2027-01-01', 'walk', 60), e('2027-01-01', 'cards', 60)], G, at(2027, 1, 3)).worst, 'read');
+  assert.equal(compute([e('2027-01-01', 'walk', 60), e('2027-01-01', 'arabic', 60)], G, at(2027, 1, 3)).worst, 'read');
   const s = compute([], G, at(2027, 1, 1)), need = s.skills.read.toNext;
   assert.equal(compute([e('2027-01-01', 'print', need)], G, at(2027, 1, 1)).skills.read.level, 1);
   assert.equal(compute([e('2027-01-01', 'print', need - 1)], G, at(2027, 1, 1)).skills.read.level, 0);

@@ -6,13 +6,13 @@ const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const fmt = n => Math.round(n).toLocaleString('en');
 
-const UNIT = { print: 'pages', audio: 'min audiobook', walk: 'min walk', cards: 'cards', kcal: 'kcal' };
-const THING = { read: 'pages', walk: 'min', cards: 'cards', kcal: 'good days' };
+const UNIT = { print: 'pages', audio: 'min audiobook', walk: 'min walk', arabic: 'min Arabic', chinese: 'min Chinese', kcal: 'kcal' };
+const THING = { read: 'pages', walk: 'min', lang: 'min', kcal: 'good days' };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const UI = {
   read: { title: 'Reading', unit: 'pages owed', kinds: ['print', 'audio'], quick: [['+10', { print: 10 }], ['+25', { print: 25 }], ['🎧 30 min', { audio: 30 }]] },
   walk: { title: 'Walking', unit: 'minutes owed', kinds: ['walk'], quick: [['+15', { walk: 15 }], ['+30', { walk: 30 }], ['30 + 🎧', { walk: 30, audio: 30 }], ['60 + 🎧', { walk: 60, audio: 60 }]] },
-  cards: { title: 'Languages', unit: 'cards owed', kinds: ['cards'], quick: [['+25', { cards: 25 }], ['+50', { cards: 50 }], ['+100', { cards: 100 }]] },
+  lang: { title: 'Languages', unit: 'minutes owed', kinds: ['arabic', 'chinese'], quick: [['Arabic +30', { arabic: 30 }], ['Chinese +30', { chinese: 30 }]] },
   kcal: { title: 'Calories', unit: 'kcal available', kinds: ['kcal'], quick: [['+100', { kcal: 100 }], ['+300', { kcal: 300 }], ['+600', { kcal: 600 }]] },
 };
 const RING = 2 * Math.PI * 26;
@@ -35,6 +35,7 @@ for (const k of SKILLS) {
     v.ring = ring.querySelector('.v'); v.ringNum = ring.querySelector('b'); v.ringText = ring.querySelector('span');
     v.ring.style.strokeDasharray = RING;
   }
+  if (k === 'lang') main.append(v.split = el('div', { className: 'split' }));
   v.tick = el('i'); v.bar = el('i');
   v.todayText = el('span'); v.state = el('span');
   const btns = el('div', { className: 'btns' },
@@ -96,6 +97,8 @@ function render() {
     v.todayText.textContent = `Today ${fmt(x.today)} / ${fmt(x.quota)}`;
     scale(v.bar, x.quota ? x.today / x.quota : 1);
   }
+  const { arabic, chinese } = s.tongues, share = Math.round(100 * arabic / (arabic + chinese || 1));
+  view.lang.split.replaceChildren(...arabic + chinese ? [el('span', { textContent: `Arabic ${share}%` }), el('span', { textContent: `Chinese ${100 - share}%` })] : []);
   renderBoss(s);
   const r = s.ring;
   view.read.ring.style.strokeDashoffset = RING * (1 - Math.min(1, r.min ? r.print / r.min : 1));
@@ -191,7 +194,7 @@ function openBoss() {
   dlg.querySelector('p').textContent = s.reward
     ? b.elite ? 'You won the run. Choose one reward.' : 'Defeated. Choose a boon: it starts today and lasts until this run ends.'
     : b.won ? 'Defeated. A new boss arrives on Monday.'
-      : `Fight ${b.stage + 1} of 4 in this run. Every XP from reading, walking or cards is 1 damage, and ${UI[b.weak].title.toLowerCase()} hits 1.5 times as hard. ${fmt(b.hit)} of ${fmt(b.hp)} done. If it escapes, you lose nothing and the next one is weaker.`;
+      : `Fight ${b.stage + 1} of 4 in this run. Every XP from reading, walking or languages is 1 damage, and ${UI[b.weak].title.toLowerCase()} hits 1.5 times as hard. ${fmt(b.hit)} of ${fmt(b.hp)} done. If it escapes, you lose nothing and the next one is weaker.`;
   $('#choices').replaceChildren(...!s.reward ? [] : b.elite ? [
     choice('Absolution', s.worst ? `Forgive your biggest debt: ${debtText(s, s.worst)}` : 'Forgive your biggest debt (you have none right now)', () => claim(forgiveRow(s, s.worst, id), 'Debt forgiven'), !s.worst),
     choice('Relic', `+${RELIC * 100}% XP until the season ends`, () => claim({ ...base, kind: 'relic', amount: 1 }, 'Relic gained')),
@@ -314,7 +317,7 @@ $('#btnExport').onclick = () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
-const FIELDS = [['pages', 'Pages per day'], ['printMin', 'Printed pages minimum'], ['audioPph', 'Pages per audiobook hour'], ['walk', 'Walking minutes'], ['cards', 'Anki cards'], ['kcal', 'Calorie limit'], ['kcalMin', 'Calorie minimum for a valid day']];
+const FIELDS = [['pages', 'Pages per day'], ['printMin', 'Printed pages minimum'], ['audioPph', 'Pages per audiobook hour'], ['walk', 'Walking minutes'], ['lang', 'Language minutes'], ['kcal', 'Calorie limit'], ['kcalMin', 'Calorie minimum for a valid day']];
 function goalBlock(g) {
   const block = el('div', { className: 'goal' },
     el('label', { textContent: 'From' }, el('input', { type: 'date', name: 'from', value: g.from, required: true })),

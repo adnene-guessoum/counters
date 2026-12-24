@@ -11,7 +11,7 @@ let ops = get('ops', []);                  // [{op:'add', row} | {op:'del', row}
 let lastWrite = 0;
 
 const HEADER = 'id,ts,day,kind,amount';
-const KINDS = new Set(['print', 'audio', 'walk', 'cards', 'kcal', 'boon', 'relic', 'fg_read', 'fg_walk', 'fg_cards']);
+const KINDS = new Set(['print', 'audio', 'walk', 'arabic', 'chinese', 'kcal', 'boon', 'relic', 'fg_read', 'fg_walk', 'fg_lang']);
 const fileOf = row => row.day.slice(0, 7) + '.csv';
 export const toCSV = rows => [HEADER, ...rows.map(r => [r.id, r.ts, r.day, r.kind, r.amount].join(','))].join('\n') + '\n';
 export const fromCSV = text => text.trim().split(/\r?\n/).slice(1).map(l => {

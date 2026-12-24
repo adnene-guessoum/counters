@@ -6,14 +6,14 @@ export const addDays = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() 
 
 export const FIRST_SEASON = '2027-01-01'; // before this date: trial, starting on the first entry
 export const BOOST = 0.2;
-export const SKILLS = ['read', 'walk', 'cards', 'kcal'];
-export const DEBTS = ['read', 'walk', 'cards'];
+export const SKILLS = ['read', 'walk', 'lang', 'kcal'];
+export const DEBTS = ['read', 'walk', 'lang'];
 export const RESET_DAYS = 30; // a fresh start is possible once per this many days
 const EPS = 1e-6;
 
 // Neutral example values. Real goals live in goals.json in the private data repo.
 export const EXAMPLE_GOALS = [
-  { from: '2026-01-01', pages: 20, printMin: 10, audioPph: 30, walk: 30, cards: 20, kcal: 2200, kcalMin: 1200 },
+  { from: '2026-01-01', pages: 20, printMin: 10, audioPph: 30, walk: 30, lang: 20, kcal: 2200, kcalMin: 1200 },
 ];
 
 export const goalsFor = (goals, day) => {
@@ -37,12 +37,12 @@ export function seasonOf(log, today) {
 
 // ---------- bosses and boons ----------
 const BOSSES = [
-  ['The Sphinx', '🗿', 'read'], ['The Minotaur', '🐂', 'walk'], ['The Hydra', '🐍', 'cards'],
-  ['Cerberus', '🐺', 'read'], ['Medusa', '🐉', 'walk'], ['The Chimera', '🦁', 'cards'],
-  ['The Cyclops', '👁️', 'read'], ['Scylla', '🦑', 'walk'], ['The Harpies', '🦅', 'cards'],
-  ['Grendel', '👹', 'read'], ['Charybdis', '🌀', 'walk'], ['Babel', '🗼', 'cards'],
+  ['The Sphinx', '🗿', 'read'], ['The Minotaur', '🐂', 'walk'], ['The Hydra', '🐍', 'lang'],
+  ['Cerberus', '🐺', 'read'], ['Medusa', '🐉', 'walk'], ['The Chimera', '🦁', 'lang'],
+  ['The Cyclops', '👁️', 'read'], ['Scylla', '🦑', 'walk'], ['The Harpies', '🦅', 'lang'],
+  ['Grendel', '👹', 'read'], ['Charybdis', '🌀', 'walk'], ['Babel', '🗼', 'lang'],
 ];
-const ELITES = [['Leviathan', '🐋', 'read'], ['Typhon', '🌋', 'walk'], ['Fafnir', '🐲', 'cards']];
+const ELITES = [['Leviathan', '🐋', 'read'], ['Typhon', '🌋', 'walk'], ['Fafnir', '🐲', 'lang']];
 const WEAK = 1.5, FULL_DAY = 100 * (DEBTS.length - 1 + WEAK); // damage of a day that meets every quota
 
 // Ids are stored in the log: never renumber them. Boons change XP and damage, never what is owed.
@@ -52,7 +52,7 @@ export const BOONS = {
   3: ['Second Wind', '80% of a quota is enough to win the day'],
   4: ['Phoenix', '+100 XP when you pay off a debt left from the day before'],
   5: ['Gutenberg', 'Printed pages earn +20% XP'],
-  6: ['Rosetta', 'Cards earn +20% XP'],
+  6: ['Rosetta', 'Language study earns +20% XP'],
   7: ['Midas', 'The midnight bonus is doubled'],
   8: ['Achilles', '+30% damage to bosses'],
   9: ['Dionysus', '+25% XP on Saturdays and Sundays'],
@@ -76,7 +76,7 @@ function offer(week, held) {
 const RANKS = ['Novice', 'Apprentice', 'Wanderer', 'Reader', 'Adept', 'Scholar', 'Philosopher', 'Master', 'Sage', 'Luminary', 'Immortal'];
 export const rank = lvl => RANKS[Math.floor(lvl / 10)];
 
-const EMPTY = { print: 0, audio: 0, walk: 0, cards: 0, kcal: 0, fg_read: 0, fg_walk: 0, fg_cards: 0 };
+const EMPTY = { print: 0, audio: 0, walk: 0, arabic: 0, chinese: 0, kcal: 0, fg_read: 0, fg_walk: 0, fg_lang: 0 };
 export function groupByDay(log) {
   const by = {}, seen = new Set();
   for (const e of log) {
@@ -90,7 +90,7 @@ export function groupByDay(log) {
 export function compute(log, goals, now) {
   const today = dayKey(now), by = groupByDay(log), season = seasonOf(log, today);
   const midnight = parseDay(today), frac = (now - midnight) / (parseDay(addDays(today, 1)) - midnight);
-  const s = {}, history = {}, damage = {};
+  const s = {}, history = {}, damage = {}, tongues = { arabic: 0, chinese: 0 };
   for (const k of SKILLS) s[k] = { done: 0, forgiven: 0, accrued: 0, full: 0, total: 0, xp: 0, today: 0, quota: 0, won: false };
 
   // Rewards are log rows with the id "reward-<monday of the boss>".
@@ -106,17 +106,18 @@ export function compute(log, goals, now) {
 
   let days = 0;
   for (let day = season.start; day < season.end; day = addDays(day, 1), days++) {
-    const g = goalsFor(goals, day), quota = { read: g.pages, walk: g.walk, cards: g.cards };
+    const g = goalsFor(goals, day), quota = { read: g.pages, walk: g.walk, lang: g.lang };
     for (const k in quota) s[k].total += quota[k];
     if (day > today) continue;
     const d = by[day] ?? EMPTY, isToday = day === today;
     const boons = picks.length ? boonsOn(day) : [], has = b => boons.includes(b);
+    for (const t in tongues) tongues[t] += d[t];
     const audio = d.audio / 60 * g.audioPph;
-    const did = { read: d.print + audio, walk: d.walk, cards: d.cards };
+    const did = { read: d.print + audio, walk: d.walk, lang: d.arabic + d.chinese };
     const worth = { // what the activity is worth in XP, once boons are applied
       read: d.print * (has(5) ? 1.2 : 1) + audio * (has(1) ? 1.5 : 1),
       walk: d.walk * (has(2) && d.audio > 0 ? 1.25 : 1),
-      cards: d.cards * (has(6) ? 1.2 : 1),
+      lang: did.lang * (has(6) ? 1.2 : 1),
     };
     const all = (1 + RELIC * relics.filter(r => r.day <= day).length) * (has(9) && [0, 6].includes(parseDay(day).getDay()) ? 1.25 : 1);
     const h = history[day] = { won: [], bonus: 0 };
@@ -189,7 +190,7 @@ export function compute(log, goals, now) {
   const worst = DEBTS.filter(k => s[k].owed > 0 && s[k].quota > 0).sort((a, b) => s[b].owed / s[b].quota - s[a].owed / s[a].quota)[0] ?? null;
 
   return {
-    today, season, skills: s, history, bosses, worst, relics: relics.length,
+    today, season, skills: s, tongues, history, bosses, worst, relics: relics.length,
     boss: { ...boss, daysLeft }, boons: held,
     reward: reward && { ...reward, offer: reward.elite ? [] : offer(reward.week, picks.filter(b => b.run === reward.run).map(b => b.id)) },
     nextReset: lastReset && addDays(lastReset, RESET_DAYS) > today ? addDays(lastReset, RESET_DAYS) : null,

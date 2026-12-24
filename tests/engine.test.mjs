@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { compute, level, addDays } from '../docs/engine.js';
 import { toCSV, fromCSV } from '../docs/store.js';
 
-const G = [{ from: '2026-12-01', pages: 120, printMin: 50, audioPph: 35, walk: 120, cards: 100, kcal: 2000, kcalMin: 1200 }];
+const G = [{ from: '2026-12-01', pages: 120, printMin: 50, audioPph: 35, walk: 120, lang: 100, kcal: 2000, kcalMin: 1200 }];
 const e = (day, kind, amount) => ({ id: day + kind + amount, ts: day + 'T10:00:00Z', day, kind, amount });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 
@@ -43,7 +43,7 @@ test('levels: fast then slow; player reaches 100 only when every skill does', ()
   const all = [], no = [];
   for (let d = '2027-01-01'; d < '2028-01-01'; d = addDays(d, 1)) {
     const base = [e(d, 'print', 120), e(d, 'walk', 240), e(d, 'kcal', 1900)];
-    no.push(...base); all.push(...base, e(d, 'cards', 100));
+    no.push(...base); all.push(...base, e(d, 'arabic', 100));
   }
   const now = new Date(2027, 11, 31, 23);
   assert.equal(compute(all, G, now).player.level, 100);
@@ -55,3 +55,7 @@ test('print streak', () => {
   assert.equal(compute(log, G, new Date(2027, 0, 5, 9)).ring.streak, 0);
 });
 test('CSV round trip', () => { const r = [e('2027-01-01', 'print', 10)]; assert.deepEqual(fromCSV(toCSV(r)), r); });
+test('both languages pay the same debt, and the split is tracked', () => {
+  const s = compute([e('2027-01-01', 'arabic', 45), e('2027-01-01', 'chinese', 55)], G, new Date(2027, 0, 1, 23));
+  near(s.skills.lang.today, 100); assert.equal(s.skills.lang.won, true); assert.deepEqual(s.tongues, { arabic: 45, chinese: 55 });
+});
