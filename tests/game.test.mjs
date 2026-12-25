@@ -74,3 +74,14 @@ test('relic adds 5% from the day it is taken', () => {
   const s = compute([e('2027-01-25', 'relic', 1, 'reward-2027-01-18'), e('2027-01-24', 'walk', 60), e('2027-01-25', 'walk', 60)], G, at(2027, 1, 25));
   near(s.skills.walk.xp, 50 + 52.5);
 });
+test('half-hearted play never beats a regular week nor completes the game', () => {
+  const s = compute(full('2027-01-01', '2027-12-31', 0.5), G, new Date(2027, 11, 31, 23, 59));
+  assert.equal(s.bosses.filter(b => b.won).length, 0);
+  for (const k of ['read', 'walk', 'lang']) assert.ok(s.skills[k].level <= 63);
+  assert.ok(compute(full('2027-01-01', '2027-12-31', 0.76), G, new Date(2027, 11, 31, 23, 59)).bosses.filter(b => b.won).length >= 12);
+});
+test('absolution from a regular boss uses up its reward and gives no boon', () => {
+  const log = [...full('2027-01-01', '2027-01-03'), e('2027-01-06', 'fg_walk', 300, 'reward-2026-12-28')];
+  const s = compute(log, G, at(2027, 1, 6));
+  assert.equal(s.reward, undefined); assert.deepEqual(s.boons, []); near(s.skills.walk.owed, 0); near(s.skills.walk.done, 360);
+});

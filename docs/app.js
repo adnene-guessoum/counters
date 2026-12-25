@@ -193,13 +193,14 @@ function openBoss() {
   const id = `reward-${b.week}`, base = { id, ts: new Date().toISOString(), day: s.today };
   dlg.querySelector('h2').textContent = `${b.icon} ${b.name}`;
   dlg.querySelector('p').textContent = s.reward
-    ? b.elite ? 'You won the run. Choose one reward.' : 'Defeated. Choose a boon: it starts today and lasts until this run ends.'
+    ? b.elite ? 'You won the run. Choose one reward.' : 'Defeated. Choose a boon, which starts today and lasts until this run ends, or have a debt forgiven.'
     : b.won ? 'Defeated. A new boss arrives on Monday.'
       : `Fight ${b.stage + 1} of 4 in this run. Every XP from reading, walking or languages is 1 damage, and ${UI[b.weak].title.toLowerCase()} hits 1.5 times as hard. ${fmt(b.hit)} of ${fmt(b.hp)} done. If it escapes, you lose nothing and the next one is weaker.`;
+  const absolution = () => choice('Absolution', s.worst ? `Forgive your biggest debt: ${debtText(s, s.worst)}` : 'Forgive your biggest debt (you have none right now)', () => claim(forgiveRow(s, s.worst, id), 'Debt forgiven'), !s.worst);
   $('#choices').replaceChildren(...!s.reward ? [] : b.elite ? [
-    choice('Absolution', s.worst ? `Forgive your biggest debt: ${debtText(s, s.worst)}` : 'Forgive your biggest debt (you have none right now)', () => claim(forgiveRow(s, s.worst, id), 'Debt forgiven'), !s.worst),
+    absolution(),
     choice('Relic', `+${RELIC * 100}% XP until the season ends`, () => claim({ ...base, kind: 'relic', amount: 1 }, 'Relic gained')),
-  ] : b.offer.map(n => choice(...BOONS[n], () => claim({ ...base, kind: 'boon', amount: n }, `${BOONS[n][0]} is with you`))));
+  ] : b.offer.map(n => choice(...BOONS[n], () => claim({ ...base, kind: 'boon', amount: n }, `${BOONS[n][0]} is with you`))), ...s.reward && !b.elite ? [absolution()] : []);
   $('#boons').replaceChildren(...s.boons.map(n => el('div', { className: 'boon' }, el('b', { textContent: BOONS[n][0] }), el('span', { textContent: BOONS[n][1] }))),
     ...s.relics ? [el('div', { className: 'boon' }, el('b', { textContent: plural(s.relics, 'relic') }), el('span', { textContent: `+${s.relics * RELIC * 100}% XP this season` }))] : []);
   if (!dlg.open) dlg.showModal();

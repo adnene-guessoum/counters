@@ -148,7 +148,8 @@ export function compute(log, goals, now) {
   }
   s.kcal.total = Math.round(days * 0.9); // perfection not required: 9 days out of 10
 
-  // One boss a week, four weeks a run. After an escape the next one is 10% weaker, down to half.
+  // One boss a week, four weeks a run. After an escape the next one is 10% weaker, but never
+  // below 70%: a regular boss always takes about 60% of a full week, so half-hearted weeks don't win.
   const bosses = [], lastDay = season.name === 'Trial' && season.end > FIRST_SEASON ? FIRST_SEASON : season.end;
   let ease = 1;
   for (let week = mondayOf(season.start), i = 0; week <= today; week = addDays(week, 7), i++) {
@@ -162,7 +163,7 @@ export function compute(log, goals, now) {
     }
     const hp = Math.max(10, Math.round(FULL_DAY * n * (elite ? 1 : 0.85) * ease / 10) * 10);
     const over = addDays(week, 7) <= today, won = hit >= hp - EPS;
-    if (over) ease = won ? 1 : Math.max(0.5, ease - 0.1);
+    if (over) ease = won ? 1 : Math.max(0.7, ease - 0.1);
     bosses.push({ week, name, icon, weak, stage, run, elite, hp, hit, won, over, claimed: week in claims });
   }
   const boss = bosses.at(-1), daysLeft = Math.round((parseDay(addDays(boss.week, 7)) - midnight) / 864e5);
